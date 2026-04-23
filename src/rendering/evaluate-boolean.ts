@@ -7,7 +7,7 @@ import {
   SUBTRACTION,
 } from "three-bvh-csg";
 import type { BooleanOp, MeshRecord, SceneDocument } from "@/core/schema";
-import { buildLocalGeometry } from "./build-mesh-geometry";
+import { buildMeshNodeLocalGeometry } from "./build-node-geometry";
 import { computeWorldMatrix4 } from "./world-matrix";
 
 const evaluator = new Evaluator();
@@ -78,5 +78,5 @@ function resolveRenderableLocalGeometry(
   if (mesh.geometry.kind === "boolean") {
     return evaluateBooleanGeometry(doc, mesh, depth);
   }
-  return buildLocalGeometry(mesh.geometry);
+  return buildMeshNodeLocalGeometry(doc, mesh);
 }

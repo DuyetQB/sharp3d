@@ -86,6 +86,12 @@ export function useKeyboardShortcuts() {
         case "f":
           resetCamera();
           break;
+        case "h":
+          setTool("hole");
+          break;
+        case "x":
+          setTool("face");
+          break;
       }
     };
 

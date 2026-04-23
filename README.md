@@ -45,7 +45,7 @@ No React, no Three.js. Intended to be reusable from a native shell (e.g. iOS) la
 | Module | Role |
 |--------|------|
 | `world-matrix.ts` | Parent-chain world `Matrix4` (parity with Three) |
-| `build-mesh-geometry.ts` | `BufferGeometry` from descriptors (primitive / extrude / buffer) |
+| `build-mesh-geometry.ts` | `BufferGeometry` from descriptors (primitive / extrude / helix / gear / buffer) |
 | `evaluate-boolean.ts` | `three-bvh-csg` evaluator, bakes world result into the boolean mesh’s local frame |
 
 `components/canvas/SceneBranch.tsx` mirrors the core graph into `<group>` / `<mesh>` for R3F.
@@ -55,6 +55,7 @@ No React, no Three.js. Intended to be reusable from a native shell (e.g. iOS) la
 | Module | Role |
 |--------|------|
 | `pointer-types.ts` | `NormalisedPointer` + `fromPointerEvent` — DOM-free shape for future touch |
+| `pointer-adapter.ts` | Adapter from R3F pointer events to abstract `pointerDown/Move/Up/Cancel` |
 
 High-frequency sketch hits still go through R3F `ThreeEvent`s; the normaliser is the seam for a future unified controller.
 
@@ -62,7 +63,7 @@ High-frequency sketch hits still go through R3F `ThreeEvent`s; the normaliser is
 
 - **`store/sceneStore.ts`** — Zustand façade over `SceneDocument` + **snapshot undo/redo** (120 steps).
 - **`store/uiStore.ts`** — tools, sketch session, grid / snap, lighting preset, camera bookmarks, focus tick.
-- **`store/productStore.ts`** — mock auth + **free-tier limits** (50 meshes, 5 mock “cloud” saves).
+- **`store/productStore.ts`** — mock auth + **free-tier limits** (100 meshes, 5 mock “cloud” saves).
 - **`features/`** — keyboard chords, save/load, STL import, mesh export.
 
 ---
@@ -72,12 +73,16 @@ High-frequency sketch hits still go through R3F `ThreeEvent`s; the normaliser is
 - **Scene graph** — root group, nested groups, meshes; tree in the right panel.
 - **Transforms** — gizmo with optional **grid snap** (magnet toggle in top bar).
 - **Sketch** — line / rect / circle; extrude stores both `legacySketch` (tessellation) and `CoreSketch` (points/segments) for constraints.
-- **Booleans** — select two meshes (Shift-click); union / subtract / intersect from the left rail (order = A, B for subtract).
+- **Parametric** — helix/spiral generator (`radius`, `height`, `turns`, `tube`) and gear generator (`teeth`, `inner/outer radius`, `tooth depth`, `depth`) with live property edits.
+- **Booleans** — select two meshes (Shift-click); union / subtract / intersect from the left rail (order = A, B for subtract). Booleans are applied as destructive CAD-style replace in toolbar flow.
+- **Groove/cut workflow** — create cutter (cylinder/helix/gear/any mesh), position it, then subtract to cut slots, holes, and internal grooves.
+- **Hole tool** — surface raycast + normal alignment + live semi-transparent cutter preview; drag to tune radius/depth, then apply subtract.
+- **Face editing** — face raycast selection + highlight with simple extrude/inset preview, applied as stable boolean union/subtract.
 - **Lighting** — Studio vs outdoor presets.
 - **Camera** — `F` reset orbit, **⌘F** frame selection, smooth focus rig.
 - **Import** — drag **JSON** project (v1 or v2) or **ASCII STL** onto the editor.
 - **Export** — STL / OBJ (selected or whole scene), JSON v2.
-- **Monetization-ready (mock)** — sign-in / sign-out, cloud save increments a 5-project cap, mesh count capped at 50.
+- **Monetization-ready (mock)** — sign-in / sign-out, cloud save increments a 5-project cap, mesh count capped at 100.
 
 ### Shortcuts
 
@@ -98,8 +103,12 @@ High-frequency sketch hits still go through R3F `ThreeEvent`s; the normaliser is
 ```
 src/
   core/                 # Pure engine (types, graph, sketch, migration)
+  renderer/             # Rendering layer facade
   rendering/            # Three.js mesh builders + CSG + world matrices
   interaction/          # Pointer normalisation (touch-ready seam)
+  utils/raycast/        # Shared raycasting helpers for CAD interactions
+  features/hole/        # Hole-tool UX + preview + apply flow
+  features/face-edit/   # Face selection + edit preview/apply flow
   components/           # R3F canvas + React panels
   features/             # IO, keyboard, STL import
   store/                # Zustand stores

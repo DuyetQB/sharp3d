@@ -92,6 +92,71 @@ export function addPrimitiveMesh(
   return { doc: insertNode(doc, mesh, parentId), id };
 }
 
+export function addHelixMesh(
+  doc: SceneDocument,
+  name: string,
+  material: MaterialState,
+): { doc: SceneDocument; id: string } {
+  const id = nanoid(8);
+  const parentId = defaultParentId(doc);
+  const mesh: MeshRecord = {
+    id,
+    type: "mesh",
+    name,
+    parentId,
+    visible: true,
+    locked: false,
+    transform: {
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+    },
+    material: { ...material },
+    geometry: {
+      kind: "helix",
+      radius: 0.6,
+      height: 2,
+      turns: 4,
+      tube: 0.08,
+      radialSegments: 12,
+      tubularSegments: 180,
+    },
+  };
+  return { doc: insertNode(doc, mesh, parentId), id };
+}
+
+export function addGearMesh(
+  doc: SceneDocument,
+  name: string,
+  material: MaterialState,
+): { doc: SceneDocument; id: string } {
+  const id = nanoid(8);
+  const parentId = defaultParentId(doc);
+  const mesh: MeshRecord = {
+    id,
+    type: "mesh",
+    name,
+    parentId,
+    visible: true,
+    locked: false,
+    transform: {
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+    },
+    material: { ...material },
+    geometry: {
+      kind: "gear",
+      teeth: 16,
+      innerRadius: 0.45,
+      outerRadius: 0.8,
+      toothDepth: 0.12,
+      depth: 0.3,
+    },
+  };
+  return { doc: insertNode(doc, mesh, parentId), id };
+}
+
 export function addExtrudeMesh(
   doc: SceneDocument,
   legacySketch: LegacySketchData,

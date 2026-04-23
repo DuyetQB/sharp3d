@@ -31,7 +31,7 @@ export function StatusBar() {
         </span>
       </span>
       <span className="ml-auto">
-        Q/W/E/R · F reset · ⌘F frame · ⌘G group · ⌘Z undo · ⌘⇧Z redo · ⌘D duplicate
+        Q/W/E/R · H hole · X face · F reset · ⌘F frame · ⌘G group · ⌘Z undo · ⌘⇧Z redo · ⌘D duplicate
       </span>
     </footer>
   );

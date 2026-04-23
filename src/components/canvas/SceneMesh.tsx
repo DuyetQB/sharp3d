@@ -7,8 +7,9 @@ import type { MeshRecord } from "@/core/schema";
 import { isEffectivelyVisible } from "@/core/document/queries";
 import { useSceneStore } from "@/store/sceneStore";
 import { useUIStore } from "@/store/uiStore";
-import { buildLocalGeometry, isBooleanGeometry } from "@/rendering/build-mesh-geometry";
+import { isBooleanGeometry } from "@/rendering/build-mesh-geometry";
 import { evaluateBooleanGeometry } from "@/rendering/evaluate-boolean";
+import { buildMeshNodeLocalGeometry } from "@/rendering/build-node-geometry";
 
 interface Props {
   nodeId: string;
@@ -23,6 +24,7 @@ function SceneMeshImpl({ nodeId }: Props) {
   const selectedIds = useSceneStore((s) => s.selectedIds);
   const select = useSceneStore((s) => s.select);
   const sketchActive = useUIStore((s) => s.sketchActive);
+  const tool = useUIStore((s) => s.tool);
 
   const node = document.nodesById[nodeId] as MeshRecord | undefined;
   const selected = selectedIds.includes(nodeId);
@@ -37,7 +39,7 @@ function SceneMeshImpl({ nodeId }: Props) {
         return new THREE.BoxGeometry(0.2, 0.2, 0.2);
       }
     }
-    return buildLocalGeometry(node.geometry);
+    return buildMeshNodeLocalGeometry(document, node);
   }, [document, node]);
 
   useEffect(() => {
@@ -63,6 +65,7 @@ function SceneMeshImpl({ nodeId }: Props) {
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         if (sketchActive) return;
+        if (tool === "hole" || tool === "face") return;
         e.stopPropagation();
         select(node.id, { additive: e.shiftKey });
       }}

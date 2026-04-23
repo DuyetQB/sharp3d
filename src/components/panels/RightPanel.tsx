@@ -5,13 +5,25 @@ import { ObjectTree } from "./ObjectTree";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { SketchPanel } from "./SketchPanel";
 import { useUIStore } from "@/store/uiStore";
+import { HoleToolPanel } from "@/features/hole/HoleToolPanel";
+import { FaceEditPanel } from "@/features/face-edit/FaceEditPanel";
 
 export function RightPanel() {
   const sketchActive = useUIStore((s) => s.sketchActive);
+  const tool = useUIStore((s) => s.tool);
 
   const body = useMemo(
-    () => (sketchActive ? <SketchPanel /> : <PropertiesPanel />),
-    [sketchActive],
+    () =>
+      sketchActive ? (
+        <SketchPanel />
+      ) : tool === "hole" ? (
+        <HoleToolPanel />
+      ) : tool === "face" ? (
+        <FaceEditPanel />
+      ) : (
+        <PropertiesPanel />
+      ),
+    [sketchActive, tool],
   );
 
   return (

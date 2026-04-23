@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { GroupRecord, SceneNode } from "@/core/schema";
 import { useSceneStore } from "@/store/sceneStore";
 import { SceneMesh } from "./SceneMesh";
+import { useUIStore } from "@/store/uiStore";
 
 /**
  * Renders one node in the scene graph — either a transform group or a mesh leaf.
@@ -13,6 +14,7 @@ import { SceneMesh } from "./SceneMesh";
 function SceneBranchImpl({ id }: { id: string }) {
   const node = useSceneStore((s) => s.document.nodesById[id]) as SceneNode | undefined;
   const select = useSceneStore((s) => s.select);
+  const tool = useUIStore((s) => s.tool);
 
   const rot = useMemo(() => {
     if (!node) return [0, 0, 0] as [number, number, number];
@@ -31,6 +33,7 @@ function SceneBranchImpl({ id }: { id: string }) {
         scale={g.transform.scale}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
+          if (tool === "hole" || tool === "face") return;
           e.stopPropagation();
           select(g.id, { additive: e.shiftKey });
         }}

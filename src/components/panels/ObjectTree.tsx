@@ -12,6 +12,8 @@ import {
   Folder,
   Lock,
   Unlock,
+  Orbit,
+  Cog,
 } from "lucide-react";
 import clsx from "clsx";
 import { useState } from "react";
@@ -159,6 +161,8 @@ function iconFor(node: SceneNode) {
   const m = node as MeshRecord;
   if (m.geometry.kind === "boolean") return Boxes;
   if (m.geometry.kind === "extrude") return Boxes;
+  if (m.geometry.kind === "helix") return Orbit;
+  if (m.geometry.kind === "gear") return Cog;
   if (m.geometry.kind === "buffer") return Box;
   if (m.geometry.shape === "sphere") return Circle;
   if (m.geometry.shape === "cylinder") return Cylinder;

@@ -174,6 +174,105 @@ function MeshSections({
           </Row>
         </Section>
       )}
+
+      {g.kind === "helix" && (
+        <Section title="Helix">
+          <Slider
+            label="Radius"
+            value={g.radius}
+            min={0.05}
+            max={4}
+            step={0.05}
+            onChange={(v) => updateGeometry(node.id, { ...g, radius: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Height"
+            value={g.height}
+            min={0.1}
+            max={20}
+            step={0.05}
+            onChange={(v) => updateGeometry(node.id, { ...g, height: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Turns"
+            value={g.turns}
+            min={0.25}
+            max={24}
+            step={0.25}
+            onChange={(v) => updateGeometry(node.id, { ...g, turns: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Tube"
+            value={g.tube}
+            min={0.01}
+            max={1}
+            step={0.01}
+            onChange={(v) => updateGeometry(node.id, { ...g, tube: v })}
+            onCommit={commit}
+          />
+        </Section>
+      )}
+
+      {g.kind === "gear" && (
+        <Section title="Gear">
+          <Slider
+            label="Teeth"
+            value={g.teeth}
+            min={6}
+            max={64}
+            step={1}
+            onChange={(v) => updateGeometry(node.id, { ...g, teeth: Math.floor(v) })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Inner R"
+            value={g.innerRadius}
+            min={0.05}
+            max={3}
+            step={0.05}
+            onChange={(v) => updateGeometry(node.id, { ...g, innerRadius: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Outer R"
+            value={g.outerRadius}
+            min={0.1}
+            max={6}
+            step={0.05}
+            onChange={(v) => updateGeometry(node.id, { ...g, outerRadius: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Tooth"
+            value={g.toothDepth}
+            min={0}
+            max={2}
+            step={0.01}
+            onChange={(v) => updateGeometry(node.id, { ...g, toothDepth: v })}
+            onCommit={commit}
+          />
+          <Slider
+            label="Depth"
+            value={g.depth}
+            min={0.05}
+            max={4}
+            step={0.01}
+            onChange={(v) => updateGeometry(node.id, { ...g, depth: v })}
+            onCommit={commit}
+          />
+        </Section>
+      )}
+
+      {node.operations?.length ? (
+        <Section title="Operations">
+          <p className="text-[11px] text-neutral-400">
+            {node.operations.length} parametric edit(s) recorded in project JSON.
+          </p>
+        </Section>
+      ) : null}
     </>
   );
 }

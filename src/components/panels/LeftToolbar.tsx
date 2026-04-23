@@ -17,6 +17,10 @@ import {
   PlusCircle,
   MinusCircle,
   Percent,
+  Cog,
+  Orbit,
+  Drill,
+  MousePointerSquareDashed,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSceneStore } from "@/store/sceneStore";
@@ -24,6 +28,7 @@ import { useUIStore } from "@/store/uiStore";
 import { useSketchStore } from "@/store/sketchStore";
 import type { ToolMode } from "@/core/schema";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { applyBooleanAndReplace } from "@/features/boolean-workflow";
 
 /**
  * Left tool rail — primary modeling tools.
@@ -42,8 +47,9 @@ export function LeftToolbar() {
 
   const addPrimitive = useSceneStore((s) => s.addPrimitive);
   const addExtrudedSketch = useSceneStore((s) => s.addExtrudedSketch);
+  const addHelix = useSceneStore((s) => s.addHelix);
+  const addGear = useSceneStore((s) => s.addGear);
   const groupSelected = useSceneStore((s) => s.groupSelected);
-  const addBooleanResult = useSceneStore((s) => s.addBooleanResult);
   const selectedIds = useSceneStore((s) => s.selectedIds);
 
   const sketchPlane = useUIStore((s) => s.sketchPlane);
@@ -91,6 +97,20 @@ export function LeftToolbar() {
       >
         <Scale3d size={18} />
       </ToolButton>
+      <ToolButton
+        active={tool === "hole"}
+        label="Hole Tool"
+        onClick={() => setTool("hole")}
+      >
+        <Drill size={18} />
+      </ToolButton>
+      <ToolButton
+        active={tool === "face"}
+        label="Face Edit Tool"
+        onClick={() => setTool("face")}
+      >
+        <MousePointerSquareDashed size={18} />
+      </ToolButton>
 
       <div className="divider my-2" />
 
@@ -102,6 +122,12 @@ export function LeftToolbar() {
       </ToolButton>
       <ToolButton label="Add Cylinder" onClick={() => addPrimitive("cylinder")}>
         <Cylinder size={18} />
+      </ToolButton>
+      <ToolButton label="Add Helix / Spiral" onClick={addHelix}>
+        <Orbit size={18} />
+      </ToolButton>
+      <ToolButton label="Add Parametric Gear" onClick={addGear}>
+        <Cog size={18} />
       </ToolButton>
 
       <div className="divider my-2" />
@@ -117,17 +143,17 @@ export function LeftToolbar() {
         label="Boolean union (2 selected)"
         onClick={() => {
           if (selectedIds.length < 2) return;
-          addBooleanResult("union", selectedIds[0]!, selectedIds[1]!);
+          applyBooleanAndReplace("union", selectedIds[0]!, selectedIds[1]!);
         }}
         disabled={selectedIds.length < 2}
       >
         <PlusCircle size={18} />
       </ToolButton>
       <ToolButton
-        label="Boolean subtract A−B (order)"
+        label="Boolean subtract / groove (A-B)"
         onClick={() => {
           if (selectedIds.length < 2) return;
-          addBooleanResult("subtract", selectedIds[0]!, selectedIds[1]!);
+          applyBooleanAndReplace("subtract", selectedIds[0]!, selectedIds[1]!);
         }}
         disabled={selectedIds.length < 2}
       >
@@ -137,7 +163,7 @@ export function LeftToolbar() {
         label="Boolean intersect"
         onClick={() => {
           if (selectedIds.length < 2) return;
-          addBooleanResult("intersect", selectedIds[0]!, selectedIds[1]!);
+          applyBooleanAndReplace("intersect", selectedIds[0]!, selectedIds[1]!);
         }}
         disabled={selectedIds.length < 2}
       >
@@ -236,4 +262,6 @@ export const TOOL_LABELS: Record<ToolMode, string> = {
   "sketch-rect": "Rectangle",
   "sketch-circle": "Circle",
   extrude: "Extrude",
+  hole: "Hole",
+  face: "Face",
 };

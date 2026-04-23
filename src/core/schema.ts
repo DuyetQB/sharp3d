@@ -19,10 +19,32 @@ export type ToolMode =
   | "translate"
   | "rotate"
   | "scale"
+  | "hole"
+  | "face"
   | "sketch-line"
   | "sketch-rect"
   | "sketch-circle"
   | "extrude";
+
+export type MeshOperation =
+  | {
+      type: "hole";
+      shape: "circle" | "square" | "triangle";
+      position: Vec3;
+      rotation: Vec3;
+      params: {
+        radius: number;
+        width: number;
+        height: number;
+        depth: number;
+      };
+    }
+  | {
+      type: "face-extrude";
+      faceIndex: number;
+      distance: number;
+      mode: "extrude" | "inset";
+    };
 
 /** Local TRS relative to parent. Euler XYZ radians (matches Three.js default). */
 export interface TransformState {
@@ -75,6 +97,23 @@ export type BooleanOp = "union" | "subtract" | "intersect";
 export type GeometryDescriptor =
   | { kind: "primitive"; shape: "cube" | "sphere" | "cylinder"; args: number[] }
   | {
+      kind: "helix";
+      radius: number;
+      height: number;
+      turns: number;
+      tube: number;
+      radialSegments: number;
+      tubularSegments: number;
+    }
+  | {
+      kind: "gear";
+      teeth: number;
+      innerRadius: number;
+      outerRadius: number;
+      toothDepth: number;
+      depth: number;
+    }
+  | {
       kind: "extrude";
       /** Structured sketch (points, segments, constraints). */
       sketch?: CoreSketch;
@@ -100,6 +139,7 @@ export interface MeshRecord {
   transform: TransformState;
   material: MaterialState;
   geometry: GeometryDescriptor;
+  operations?: MeshOperation[];
 }
 
 export interface GroupRecord {

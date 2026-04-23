@@ -10,6 +10,8 @@ import { SceneBranch } from "./SceneBranch";
 import { TransformGizmo } from "./TransformGizmo";
 import { SketchLayer } from "./SketchLayer";
 import { CameraFocusRig } from "./CameraFocusRig";
+import { HoleToolOverlay } from "@/features/hole/HoleToolOverlay";
+import { FaceEditOverlay } from "@/features/face-edit/FaceEditOverlay";
 
 /**
  * R3F scene: syncs the core `SceneDocument` into a Three.js hierarchy via
@@ -20,6 +22,7 @@ export function SceneContents() {
   const clearSelection = useSceneStore((s) => s.clearSelection);
   const showGrid = useUIStore((s) => s.showGrid);
   const sketchActive = useUIStore((s) => s.sketchActive);
+  const tool = useUIStore((s) => s.tool);
   const cameraResetTick = useUIStore((s) => s.cameraResetTick);
   const lightPreset = useUIStore((s) => s.lightPreset);
 
@@ -81,6 +84,7 @@ export function SceneContents() {
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           if (sketchActive) return;
+          if (tool === "hole" || tool === "face") return;
           if (!e.shiftKey) clearSelection();
         }}
         visible={false}
@@ -96,6 +100,8 @@ export function SceneContents() {
       <CameraFocusRig controlsRef={controlsRef} />
       {!sketchActive && <TransformGizmo controlsRef={controlsRef} />}
       {sketchActive && <SketchLayer />}
+      {!sketchActive && <HoleToolOverlay />}
+      {!sketchActive && <FaceEditOverlay />}
 
       <OrbitControls
         ref={controlsRef}

@@ -10,3 +10,6 @@ export * from "./document/mutations";
 export * from "./migration/v1-to-v2";
 export * from "./sketch/from-primitives";
 export * from "./sketch/constraints";
+export * from "./generators/helix";
+export * from "./generators/gear";
+export * from "./operations/hole";

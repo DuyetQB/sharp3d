@@ -8,6 +8,7 @@ import { useUIStore } from "@/store/uiStore";
 import type { SketchPlane, Vec2 } from "@/core/schema";
 import type { LegacySketchPrimitive } from "@/lib/legacy-types";
 import { sketchToShapes, sketchToWorld, worldToSketch } from "@/lib/three/geometry";
+import { makeR3FPointerAdapter } from "@/interaction/pointer-adapter";
 
 /** How big the sketch plane is (also clamps where the user can draw). */
 const PLANE_SIZE = 40;
@@ -98,6 +99,23 @@ export function SketchLayer() {
     [commitDraft],
   );
 
+  const pointerAdapter = useMemo(
+    () =>
+      makeR3FPointerAdapter({
+        pointerDown: (ev) => {
+          if (ev.button === 0) isDrawingRef.current = true;
+        },
+        pointerMove: () => undefined,
+        pointerUp: () => {
+          isDrawingRef.current = false;
+        },
+        pointerCancel: () => {
+          isDrawingRef.current = false;
+        },
+      }),
+    [],
+  );
+
   return (
     <group>
       {/* Visual floor for the sketch plane — subtle tint helps orientation. */}
@@ -114,6 +132,7 @@ export function SketchLayer() {
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
+        onPointerCancel={pointerAdapter.onPointerCancel}
       >
         <planeGeometry args={[PLANE_SIZE, PLANE_SIZE]} />
         <meshBasicMaterial visible={false} side={THREE.DoubleSide} />

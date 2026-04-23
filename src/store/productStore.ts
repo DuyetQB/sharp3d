@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** Mock monetization / plan limits (client-side only). */
-const FREE_MAX_MESH_OBJECTS = 50;
+const FREE_MAX_MESH_OBJECTS = 100;
 const FREE_MAX_CLOUD_PROJECTS = 5;
 
 interface ProductState {

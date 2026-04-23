@@ -4,6 +4,7 @@ import type { LegacySketchData } from "@/lib/legacy-types";
 import type {
   BooleanOp,
   MaterialState,
+  MeshOperation,
   MeshRecord,
   ProjectFileV2,
   SceneDocument,
@@ -14,6 +15,8 @@ import {
   addBooleanMesh,
   addBufferMesh,
   addExtrudeMesh,
+  addGearMesh,
+  addHelixMesh,
   addPrimitiveMesh,
   duplicateMesh,
   groupNodes,
@@ -58,6 +61,8 @@ interface SceneStoreState {
   clearSelection: () => void;
 
   addPrimitive: (kind: "cube" | "sphere" | "cylinder") => string | null;
+  addHelix: () => string | null;
+  addGear: () => string | null;
   addExtrudedSketch: (legacy: LegacySketchData, depth: number) => string | null;
   addBooleanResult: (op: BooleanOp, aId: string, bId: string) => string | null;
   groupSelected: () => string | null;
@@ -70,6 +75,11 @@ interface SceneStoreState {
   setTransform: (id: string, t: Partial<TransformState>) => void;
   updateMaterial: (id: string, m: Partial<MaterialState>) => void;
   updateGeometry: (id: string, geometry: MeshRecord["geometry"]) => void;
+  updateHoleOperation: (
+    id: string,
+    opIndex: number,
+    next: Extract<MeshOperation, { type: "hole" }>,
+  ) => void;
   rename: (id: string, name: string) => void;
   toggleNodeVisible: (id: string) => void;
   toggleNodeLock: (id: string) => void;
@@ -135,7 +145,7 @@ export const useSceneStore = create<SceneStoreState>()(
     addPrimitive: (kind) => {
       const doc = get().document;
       if (!canAddMeshNode(countMeshes(doc))) {
-        alert("Free plan limit: max 50 mesh objects.");
+        alert("Free plan limit: max 100 mesh objects.");
         return null;
       }
       get().commit();
@@ -159,7 +169,7 @@ export const useSceneStore = create<SceneStoreState>()(
     addExtrudedSketch: (legacy, depth) => {
       const doc = get().document;
       if (!canAddMeshNode(countMeshes(doc))) {
-        alert("Free plan limit: max 50 mesh objects.");
+        alert("Free plan limit: max 100 mesh objects.");
         return null;
       }
       get().commit();
@@ -183,7 +193,7 @@ export const useSceneStore = create<SceneStoreState>()(
     addBooleanResult: (op, aId, bId) => {
       const doc = get().document;
       if (!canAddMeshNode(countMeshes(doc))) {
-        alert("Free plan limit: max 50 mesh objects.");
+        alert("Free plan limit: max 100 mesh objects.");
         return null;
       }
       get().commit();
@@ -214,7 +224,7 @@ export const useSceneStore = create<SceneStoreState>()(
     importBufferMesh: (positions, indices, name) => {
       const doc = get().document;
       if (!canAddMeshNode(countMeshes(doc))) {
-        alert("Free plan limit: max 50 mesh objects.");
+        alert("Free plan limit: max 100 mesh objects.");
         return null;
       }
       get().commit();
@@ -225,6 +235,30 @@ export const useSceneStore = create<SceneStoreState>()(
         name,
         defaultMaterial(),
       );
+      set({ document: next, selectedIds: [id] });
+      return id;
+    },
+
+    addHelix: () => {
+      const doc = get().document;
+      if (!canAddMeshNode(countMeshes(doc))) {
+        alert("Free plan limit: max 100 mesh objects.");
+        return null;
+      }
+      get().commit();
+      const { doc: next, id } = addHelixMesh(doc, "Helix", defaultMaterial());
+      set({ document: next, selectedIds: [id] });
+      return id;
+    },
+
+    addGear: () => {
+      const doc = get().document;
+      if (!canAddMeshNode(countMeshes(doc))) {
+        alert("Free plan limit: max 100 mesh objects.");
+        return null;
+      }
+      get().commit();
+      const { doc: next, id } = addGearMesh(doc, "Gear", defaultMaterial());
       set({ document: next, selectedIds: [id] });
       return id;
     },
@@ -245,6 +279,20 @@ export const useSceneStore = create<SceneStoreState>()(
       set((s) => ({
         document: updateMeshGeometry(s.document, id, geometry),
       }));
+    },
+
+    updateHoleOperation: (id, opIndex, nextOp) => {
+      get().commit();
+      set((s) => {
+        const doc = structuredClone(s.document);
+        const n = doc.nodesById[id];
+        if (!n || n.type !== "mesh") return { document: s.document };
+        const ops = [...(n.operations ?? [])];
+        if (opIndex < 0 || opIndex >= ops.length) return { document: s.document };
+        ops[opIndex] = nextOp;
+        n.operations = ops;
+        return { document: doc };
+      });
     },
 
     rename: (id, name) => {

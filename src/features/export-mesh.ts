@@ -3,10 +3,11 @@ import { exportOBJ, exportSTL } from "@/lib/three/exporters";
 import type { MeshRecord } from "@/core/schema";
 import { collectMeshIds, isEffectivelyVisible } from "@/core/document/queries";
 import { useSceneStore } from "@/store/sceneStore";
-import { buildLocalGeometry, isBooleanGeometry } from "@/rendering/build-mesh-geometry";
+import { isBooleanGeometry } from "@/rendering/build-mesh-geometry";
 import { evaluateBooleanGeometry } from "@/rendering/evaluate-boolean";
 import { computeWorldMatrix4 } from "@/rendering/world-matrix";
 import { triggerDownload } from "./save-load";
+import { buildMeshNodeLocalGeometry } from "@/rendering/build-node-geometry";
 
 /**
  * Exports selected mesh(es) — or the whole visible scene — using the same
@@ -56,7 +57,7 @@ function buildExportMesh(doc: ReturnType<typeof useSceneStore.getState>["documen
       geometry = null;
     }
   } else {
-    geometry = buildLocalGeometry(node.geometry);
+    geometry = buildMeshNodeLocalGeometry(doc, node);
   }
   if (!geometry) return null;
 
