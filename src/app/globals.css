@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#__next {
+  height: 100%;
+}
+
+body {
+  @apply bg-surface-0 text-neutral-200 antialiased;
+  font-feature-settings: "cv11", "ss01";
+  overscroll-behavior: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Utility panel styling */
+.panel {
+  @apply bg-surface-100/80 backdrop-blur-md border border-white/5 shadow-panel;
+}
+
+.tool-btn {
+  @apply flex items-center justify-center w-10 h-10 rounded-lg text-neutral-400
+    hover:text-neutral-100 hover:bg-white/5 transition-colors;
+}
+
+.tool-btn[data-active="true"] {
+  @apply bg-accent/15 text-accent;
+}
+
+.divider {
+  @apply h-px w-full bg-white/5;
+}
+
+canvas {
+  outline: none;
+}
+
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
